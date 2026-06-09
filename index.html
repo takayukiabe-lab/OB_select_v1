@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>グループOB/OG訪問の登録 - A/B/C プロトタイプ</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;background:#fff;font-size:14px;line-height:1.5;color:#1a1a2e}
+
+/* Header */
+.hdr{background:#fff;border-bottom:1px solid #e8eaed;position:sticky;top:0;z-index:200}
+.hdr-in{padding:0 24px;height:56px;display:flex;align-items:center}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;margin-right:auto}
+.logo-txts{display:flex;flex-direction:column;line-height:1}
+.logo-biz{font-size:8px;font-weight:500;letter-spacing:.08em;color:#1e4da1}
+.logo-row{display:flex;align-items:flex-end;gap:5px}
+.logo-cam{font-size:17px;font-weight:500;color:#1e4da1;letter-spacing:-.3px}
+.logo-tag{font-size:9px;color:#1e4da1;font-weight:500;border:1px solid #1e4da1;border-radius:3px;padding:1px 4px;margin-bottom:1px}
+.nav{display:flex;align-items:center;gap:4px}
+.nav a{padding:6px 16px;font-size:13px;color:#666;text-decoration:none;border-radius:5px}
+.nav a:hover{background:#f4f5f7}
+.nav a.on{background:#1e4da1;color:#fff;font-weight:500}
+.usr{display:flex;align-items:center;gap:7px;margin-left:20px;font-size:13px;color:#666;cursor:pointer}
+.ava{width:32px;height:32px;border-radius:50%;background:#e8eaed;display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+/* A/B/C Toggle */
+.abc-bar{background:#fff;border-bottom:1px solid #f0f1f3;padding:10px 24px;display:flex;gap:8px}
+.ab{padding:6px 18px;border-radius:20px;border:1px solid #d1d5db;font-size:12.5px;cursor:pointer;background:#fff;color:#666;font-family:inherit}
+.ab.on{background:#1e4da1;color:#fff;border-color:#1e4da1;font-weight:500}
+
+/* Banner */
+#banner{display:none;background:#1e4da1;color:#fff;padding:10px 24px;font-size:13px;font-weight:500;align-items:center;gap:8px}
+
+/* Main */
+.main{padding:28px 24px 40px;max-width:960px;margin:0 auto}
+.ptitle{font-size:22px;font-weight:500;color:#1a1a2e;padding-left:13px;border-left:4px solid #1e4da1;border-radius:0;margin-bottom:24px;line-height:1.3}
+.sechd{font-size:14px;font-weight:500;color:#1a1a2e;margin-bottom:4px}
+.secsub{font-size:12px;color:#888;margin-bottom:14px}
+
+/* Regulation card */
+.regcard{background:#fff;border:1px solid #e8eaed;border-radius:8px;padding:18px 22px;margin-bottom:18px}
+.reg-ttl{font-size:12.5px;font-weight:500;color:#1a1a2e;margin-bottom:12px}
+.regcols{display:flex;border:1px solid #e8eaed;border-radius:6px;overflow:hidden;margin-bottom:13px}
+.rc{flex:1;text-align:center;padding:11px 14px;border-right:1px solid #e8eaed}
+.rc:last-child{border-right:none}
+.rc-l{font-size:11px;color:#999;margin-bottom:5px}
+.rc-v{font-size:15px;font-weight:500;color:#1a1a2e}
+.stbar{background:#eef7f4;border-radius:6px;padding:10px 15px}
+.stbar p:first-child{font-size:12px;font-weight:500;color:#2a7a5e;margin-bottom:2px}
+.stbar p:last-child{font-size:13px;color:#1a1a2e}
+.stbar span{font-size:11px;color:#888}
+
+/* Slots */
+.slotscard{background:#fff;border:1px solid #e8eaed;border-radius:8px;overflow:hidden;margin-bottom:24px}
+.shdr{padding:10px 18px;font-size:13px;color:#777;border-bottom:1px solid #e8eaed}
+.shdr strong{color:#1a1a2e}
+.srow{display:flex;align-items:center;padding:12px 18px;border-bottom:1px solid #f2f3f5;gap:14px}
+.srow:last-child{border-bottom:none}
+.stm{font-size:13px;font-weight:500;color:#1a1a2e;min-width:185px;white-space:nowrap}
+.surl{flex:1;font-size:11px;color:#bbb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sacts{display:flex;gap:4px;flex-shrink:0}
+.ibtn{background:none;border:none;cursor:pointer;padding:4px 5px;border-radius:4px}
+.ibtn:hover{background:#f4f5f7}
+
+/* Form card */
+.fcard{background:#fff;border:1px solid #e8eaed;border-radius:8px;padding:22px;margin-bottom:18px;overflow:visible}
+.frow{display:flex;gap:20px;align-items:flex-end;margin-bottom:18px;flex-wrap:wrap}
+.fg{display:flex;flex-direction:column;gap:6px}
+.flbl{font-size:12px;color:#555;font-weight:500}
+.req{color:#d94444;font-size:10px;margin-left:2px}
+.inp{height:40px;border:1px solid #d1d5db;border-radius:6px;padding:0 12px;font-size:13px;color:#1a1a2e;background:#fff;font-family:inherit;outline:none}
+.inp:focus{border-color:#1e4da1}
+.inp::placeholder{color:#bbb}
+.inp-t{min-width:115px}
+.tsel{height:40px;border:1px solid #d1d5db;border-radius:6px;padding:0 10px;font-size:13px;color:#1a1a2e;background:#fff;font-family:inherit;min-width:110px}
+.etlbl{font-size:13px;color:#666;padding-bottom:10px;white-space:nowrap}
+.addbtn{display:inline-flex;align-items:center;height:38px;padding:0 20px;margin-top:12px;border:1px solid #d1d5db;border-radius:20px;background:#fff;font-size:13px;color:#333;cursor:pointer;font-family:inherit}
+.addbtn:hover{background:#f4f5f7}
+.inpfull{width:100%}
+
+/* Date wrap / floating popup */
+.dw{position:relative;display:inline-block}
+.fpop{position:absolute;top:calc(100% + 6px);left:0;z-index:500;background:#fff;border:1px solid #c8cdd6;border-radius:10px}
+.calpop{width:380px;padding:16px}
+.cnrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cnbtn{padding:4px 12px;border:1px solid #e0e2e6;border-radius:5px;background:#fff;font-size:12px;color:#666;cursor:pointer;font-family:inherit}
+.cnbtn:hover{background:#f4f5f7}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cdh{text-align:center;font-size:11px;color:#999;padding:4px 0 8px;font-weight:500}
+.cc{text-align:center;border-radius:6px;cursor:pointer;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px}
+.cc:hover:not(.emp){background:#f0f4fb}
+.cc.sel{background:#1e4da1}
+.cc.sel .cn{color:#fff}
+.cc.sel .cnt{color:#b5d0f5;background:rgba(255,255,255,.15)}
+.cc.emp{cursor:default}
+.cn{font-size:13px;color:#1a1a2e}
+.cnt{font-size:10px;color:#999;background:#f0f2f5;border-radius:3px;padding:1px 4px}
+.cc.emp .cn{color:#d0d3d8}
+
+/* C dropdown */
+.dfield{display:flex;align-items:center;justify-content:space-between;height:40px;border:1px solid #d1d5db;border-radius:6px;padding:0 12px;cursor:pointer;font-size:13px;background:#fff;min-width:160px;user-select:none;gap:8px}
+.dfield:hover{border-color:#aab}
+.dlist{width:285px;max-height:264px;overflow-y:auto;padding:6px}
+.dli{padding:9px 12px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dli:hover{background:#f0f4fb}
+.dli.on{background:#1e4da1;color:#fff}
+.dli .dc{font-size:11px;color:#bbb}
+.dli.on .dc{color:#b5d0f5}
+
+/* B calendar */
+.bcal{background:#fff;border:1px solid #e8eaed;border-radius:8px;padding:18px 22px;margin-bottom:18px}
+.bwk{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:2px}
+.bday{min-height:56px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:3px 2px}
+.bday:hover:not(.wk):not(.be){background:#f0f4fb}
+.bday.bs{background:#1e4da1}
+.bday.bs .bdn{color:#fff}
+.bday.bs .bdc{color:#b5d0f5;background:rgba(255,255,255,.15)}
+.bday.wk,.bday.be{cursor:default}
+.bdn{font-size:13px;color:#1a1a2e}
+.bday.wk .bdn{color:#ccc}
+.bdc{font-size:10px;color:#999;background:#f0f2f5;border-radius:3px;padding:1px 4px}
+.fn{font-size:11px;color:#bbb;margin-top:10px}
+
+/* Bottom bar */
+.btm{border-top:1px solid #e8eaed;padding:16px 24px;background:#fff;display:flex;justify-content:center;margin-top:8px}
+.cta{height:46px;padding:0 68px;background:#1a3a6c;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
+.cta:hover{opacity:.9}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a href="#" class="logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="13" stroke="#1e4da1" stroke-width="1.2"/>
+        <circle cx="14" cy="14" r="2" fill="#1e4da1"/>
+        <line x1="14" y1="2" x2="14" y2="26" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+        <line x1="3" y1="8.5" x2="25" y2="19.5" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+        <line x1="25" y1="8.5" x2="3" y2="19.5" stroke="#1e4da1" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="14" cy="2.5" r="1.2" fill="#1e4da1"/><circle cx="14" cy="25.5" r="1.2" fill="#1e4da1"/>
+        <circle cx="3.2" cy="8.8" r="1.2" fill="#1e4da1"/><circle cx="24.8" cy="19.2" r="1.2" fill="#1e4da1"/>
+        <circle cx="24.8" cy="8.8" r="1.2" fill="#1e4da1"/><circle cx="3.2" cy="19.2" r="1.2" fill="#1e4da1"/>
+      </svg>
+      <div class="logo-txts">
+        <span class="logo-biz">BIZREACH</span>
+        <div class="logo-row">
+          <span class="logo-cam">CAMPUS</span>
+          <span class="logo-tag">for OB/OG</span>
+        </div>
+      </div>
+    </a>
+    <nav class="nav">
+      <a href="#">メッセージ</a>
+      <a href="#" class="on">グループ訪問</a>
+      <a href="#">ヘルプ</a>
+    </nav>
+    <div class="usr">
+      <span>COB COB 様</span>
+      <div class="ava">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="8" r="3.5" fill="#94a3b8"/>
+          <path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7" stroke="#94a3b8" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span style="font-size:10px;color:#aaa">▾</span>
+    </div>
+  </div>
+</header>
+
+<div class="abc-bar">
+  <button class="ab on" id="ta" onclick="sv('A')">A　カレンダー（60分）</button>
+  <button class="ab" id="tb" onclick="sv('B')">B　グリッド（45分）</button>
+  <button class="ab" id="tc" onclick="sv('C')">C　ドロップダウン（60分）</button>
+</div>
+
+<div id="banner">✓ 登録しました。リセットします。</div>
+
+<main class="main">
+  <h1 class="ptitle">グループOB/OG訪問の登録</h1>
+  <div class="sechd">日程登録</div>
+  <div class="secsub">以下の条件で日程を登録してください</div>
+
+  <div class="regcard">
+    <div class="reg-ttl">面談レギュレーション</div>
+    <div class="regcols">
+      <div class="rc"><div class="rc-l">受付期間</div><div class="rc-v">06/1 〜 06/30</div></div>
+      <div class="rc"><div class="rc-l">面談時間</div><div class="rc-v" id="durd">60分</div></div>
+      <div class="rc"><div class="rc-l">登録上限</div><div class="rc-v">月10回まで</div></div>
+    </div>
+    <div class="stbar">
+      <p>今月の登録状況</p>
+      <p id="stbody">あと10回登録できます <span>（10回中0回使用済み）</span></p>
+    </div>
+  </div>
+
+  <div id="slotbox"></div>
+
+  <!-- A: floating calendar + time input -->
+  <div id="va">
+    <div class="sechd">新しい日程を登録する</div>
+    <div class="fcard" style="margin-top:12px">
+      <div class="frow">
+        <div class="fg">
+          <span class="flbl">日付<span class="req">*</span></span>
+          <div class="dw" id="cwA">
+            <div class="dfield" onclick="togA(event)">
+              <span id="ddA" style="color:#bbb">2026/06/01</span>
+              <svg width="15" height="15" viewBox="0 0 15 15" fill="none" style="flex-shrink:0">
+                <rect x="1" y="2.5" width="13" height="11" rx="2" stroke="#aaa" stroke-width="1.2"/>
+                <line x1="1" y1="6" x2="14" y2="6" stroke="#aaa" stroke-width="1.2"/>
+                <line x1="5" y1="1" x2="5" y2="4" stroke="#aaa" stroke-width="1.2" stroke-linecap="round"/>
+                <line x1="10" y1="1" x2="10" y2="4" stroke="#aaa" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div id="popA" class="fpop calpop" style="display:none">
+              <div class="cnrow">
+                <button class="cnbtn">＜</button>
+                <span style="font-size:13px;font-weight:500;color:#1a1a2e">6月 2026</span>
+                <button class="cnbtn">＞</button>
+              </div>
+              <div class="cg" id="cgA"></div>
+              <p class="fn" style="margin-top:10px">※件数は他のOBOGの登録数</p>
+            </div>
+          </div>
+        </div>
+        <div class="fg">
+          <span class="flbl">開始時刻<span class="req">*</span></span>
+          <input type="time" class="inp inp-t" id="tA" value="09:00" onchange="ue('A')">
+        </div>
+        <div class="fg">
+          <span class="flbl">終了時刻（自動計算）</span>
+          <div class="etlbl">〜 <span id="eA">10:00</span></div>
+        </div>
+      </div>
+      <div class="fg" style="width:100%;margin-bottom:16px">
+        <span class="flbl">オンラインURL</span>
+        <input type="url" class="inp inpfull" id="uA" placeholder="https://zoom.us/....">
+      </div>
+      <div class="fg" style="width:100%">
+        <span class="flbl">場所</span>
+        <input type="text" class="inp inpfull" id="plA" placeholder="住所">
+      </div>
+      <button class="addbtn" onclick="add('A')">この日程を追加</button>
+    </div>
+  </div>
+
+  <!-- B: always-visible calendar grid -->
+  <div id="vb" style="display:none">
+    <div class="sechd">日付を選んでください</div>
+    <div class="bcal" style="margin-top:12px">
+      <div class="cnrow" style="margin-bottom:12px">
+        <button class="cnbtn" onclick="pmo()">＜</button>
+        <span id="mB" style="font-size:14px;font-weight:500;color:#1a1a2e"></span>
+        <button class="cnbtn" onclick="nmo()">＞</button>
+      </div>
+      <div class="cg" style="margin-bottom:6px">
+        <div class="cdh" style="color:#d94444">日</div>
+        <div class="cdh">月</div><div class="cdh">火</div><div class="cdh">水</div>
+        <div class="cdh">木</div><div class="cdh">金</div>
+        <div class="cdh" style="color:#1e4da1">土</div>
+      </div>
+      <div id="bgrid"></div>
+      <p class="fn">※件数は他のOBOGの登録数　土日＝登録不可</p>
+    </div>
+    <div id="bform" class="fcard" style="display:none">
+      <div class="sechd" id="blbl" style="margin-bottom:14px"></div>
+      <div class="frow">
+        <div class="fg">
+          <span class="flbl">開始時刻<span class="req">*</span></span>
+          <select class="tsel" id="tB" onchange="ue('B')"></select>
+        </div>
+        <div class="fg">
+          <span class="flbl">終了時刻（自動計算）</span>
+          <div class="etlbl">〜 <span id="eB">09:45</span></div>
+        </div>
+      </div>
+      <div class="fg" style="width:100%;margin-bottom:16px">
+        <span class="flbl">オンラインURL</span>
+        <input type="url" class="inp inpfull" id="uB" placeholder="https://zoom.us/....">
+      </div>
+      <div class="fg" style="width:100%">
+        <span class="flbl">場所</span>
+        <input type="text" class="inp inpfull" id="plB" placeholder="住所">
+      </div>
+      <button class="addbtn" onclick="add('B')">この日程を追加</button>
+    </div>
+  </div>
+
+  <!-- C: date dropdown list -->
+  <div id="vc" style="display:none">
+    <div class="sechd">新しい日程を登録する</div>
+    <div class="fcard" style="margin-top:12px">
+      <div class="frow">
+        <div class="fg">
+          <span class="flbl">日付<span class="req">*</span></span>
+          <div class="dw" id="cwC">
+            <div class="dfield" onclick="togC(event)">
+              <span id="ddC" style="color:#bbb">日付を選択</span>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="flex-shrink:0">
+                <path d="M2 4.5l5 5 5-5" stroke="#aaa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div id="popC" class="fpop dlist" style="display:none"></div>
+          </div>
+        </div>
+        <div class="fg">
+          <span class="flbl">開始時刻<span class="req">*</span></span>
+          <input type="time" class="inp inp-t" id="tC" value="09:00" onchange="ue('C')">
+        </div>
+        <div class="fg">
+          <span class="flbl">終了時刻（自動計算）</span>
+          <div class="etlbl">〜 <span id="eC">10:00</span></div>
+        </div>
+      </div>
+      <div class="fg" style="width:100%;margin-bottom:16px">
+        <span class="flbl">オンラインURL</span>
+        <input type="url" class="inp inpfull" id="uC" placeholder="https://zoom.us/....">
+      </div>
+      <div class="fg" style="width:100%">
+        <span class="flbl">場所</span>
+        <input type="text" class="inp inpfull" id="plC" placeholder="住所">
+      </div>
+      <button class="addbtn" onclick="add('C')">この日程を追加</button>
+    </div>
+  </div>
+</main>
+
+<div class="btm">
+  <button class="cta" onclick="confirmReg()">登録して確定</button>
+</div>
+
+<script>
+const DJ = ['日','月','火','水','木','金','土'];
+const OTHER = {'2026-06-03':3,'2026-06-08':2,'2026-06-12':4,'2026-06-17':1,'2026-06-22':2,'2026-06-25':3};
+const DUR = {A:60, B:45, C:60}, MAX = 10;
+let reg = [], view = 'A', selA = null, aoOpen = false;
+let selB = null, moBy = 2026, moBm = 6;
+let selC = null, coOpen = false;
+
+function am(t, m) {
+  if (!t) return '--:--';
+  const [h, mi] = t.split(':').map(Number), tot = h * 60 + mi + m;
+  return `${String(Math.floor(tot/60)).padStart(2,'0')}:${String(tot%60).padStart(2,'0')}`;
+}
+function dim(y, m) { return new Date(y, m, 0).getDate(); }
+function fdow(y, m) { return new Date(y, m-1, 1).getDay(); }
+function ds(y, m, d) { return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+const tc = d => (OTHER[d]||0) + reg.filter(r => r.date === d).length;
+const has = (d, t) => reg.some(r => r.date === d && r.time === t);
+const fD = d => { const x = new Date(d+'T00:00:00'); return `${x.getMonth()+1}/${x.getDate()}(${DJ[x.getDay()]})`; };
+const fYMD = d => { const x = new Date(d+'T00:00:00'); return `${x.getFullYear()}/${String(x.getMonth()+1).padStart(2,'0')}/${String(x.getDate()).padStart(2,'0')}`; };
+const fJP = d => { const x = new Date(d+'T00:00:00'); return `${x.getMonth()+1}月${x.getDate()}日（${DJ[x.getDay()]}）`; };
+
+const BOPT = [];
+for (let h = 9; h <= 17; h++) [0,30].forEach(m => BOPT.push(`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`));
+BOPT.push('18:00');
+
+function sv(v) {
+  view = v;
+  ['A','B','C'].forEach(x => { const el = document.getElementById('v'+x.toLowerCase()); if(el) el.style.display = v===x ? 'block' : 'none'; });
+  ['ta','tb','tc'].forEach((id,i) => document.getElementById(id).className = 'ab' + (v==['A','B','C'][i] ? ' on' : ''));
+  document.getElementById('durd').textContent = DUR[v] + '分';
+  if (v === 'B') { const s = document.getElementById('tB'); if (s && !s.options.length) s.innerHTML = BOPT.map(t => `<option value="${t}">${t}</option>`).join(''); renderB(); }
+  if (v === 'C') renderDropC();
+  ue(v);
+}
+
+function ue(v) { const t = document.getElementById('t'+v)?.value; const el = document.getElementById('e'+v); if(el) el.textContent = t ? am(t, DUR[v]) : '--:--'; }
+
+function upd() {
+  const rem = MAX - reg.length;
+  document.getElementById('stbody').innerHTML = `あと${rem}回登録できます <span>（${MAX}回中${reg.length}回使用済み）</span>`;
+  const sb = document.getElementById('slotbox');
+  if (!reg.length) { sb.innerHTML = ''; return; }
+  const s = [...reg].sort((a,b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+  sb.innerHTML = `<div class="slotscard"><div class="shdr"><strong>登録済の日程</strong>&ensp;全${reg.length}件</div>` +
+    s.map(r => `<div class="srow"><span class="stm">${fD(r.date)} ${r.time} - ${am(r.time,r.dur)}</span><span class="surl">https://meet.google.com/xxx-xxxx-xxx</span><div class="sacts"><button class="ibtn" onclick="delr('${r.date}','${r.time}')"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 4h11M5 4V2.5h5V4M3 4l.9 8.5h7.2L12 4" stroke="#d94444" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="6" y1="7" x2="6" y2="11" stroke="#d94444" stroke-width="1.2" stroke-linecap="round"/><line x1="9" y1="7" x2="9" y2="11" stroke="#d94444" stroke-width="1.2" stroke-linecap="round"/></svg></button></div></div>`).join('') + '</div>';
+}
+
+function delr(d, t) { reg = reg.filter(r => !(r.date === d && r.time === t)); upd(); if(view==='A')renderAg(); if(view==='B')renderB(); if(view==='C')renderDropC(); }
+
+function addR(d, t, dur) {
+  if (!d) { alert('日付を選択してください'); return false; }
+  if (!t) { alert('時刻を入力してください'); return false; }
+  if (reg.length >= MAX) { alert('登録上限（10回）に達しています'); return false; }
+  if (has(d, t)) { alert('この日時はすでに登録されています'); return false; }
+  reg.push({date:d, time:t, dur}); upd(); return true;
+}
+
+function add(v) {
+  const sel = {A:selA, B:selB, C:selC}[v];
+  const t = document.getElementById('t'+v).value;
+  if (addR(sel, t, DUR[v])) {
+    document.getElementById('u'+v).value = '';
+    document.getElementById('pl'+v).value = '';
+    if(v==='A') renderAg(); if(v==='B') renderB(); if(v==='C') renderDropC();
+  }
+}
+
+function renderAg() {
+  const y=2026, mo=6, days=dim(y,mo), fd=fdow(y,mo);
+  let h = DJ.map((d,i) => `<div class="cdh"${i===0?' style="color:#d94444"':i===6?' style="color:#1e4da1"':''}>${d}</div>`).join('');
+  for(let i=0;i<fd;i++) h += `<div class="cc emp"></div>`;
+  for(let d=1;d<=days;d++) { const dt=ds(y,mo,d), n=tc(dt), s=selA===dt; h += `<div class="cc${s?' sel':''}" onclick="sdA('${dt}')"><span class="cn">${d}</span>${n>0?`<span class="cnt">${n}件</span>`:''}</div>`; }
+  document.getElementById('cgA').innerHTML = h;
+}
+function togA(e) { e&&e.stopPropagation(); aoOpen=!aoOpen; document.getElementById('popA').style.display=aoOpen?'block':'none'; if(aoOpen)renderAg(); }
+function sdA(dt) { selA=dt; aoOpen=false; document.getElementById('popA').style.display='none'; const d=document.getElementById('ddA'); d.textContent=fYMD(dt); d.style.color='#1a1a2e'; renderAg(); }
+
+function renderB() {
+  const y=moBy, m=moBm, days=dim(y,m), fd=fdow(y,m);
+  document.getElementById('mB').textContent = `${y}年${m}月`;
+  const cells = [];
+  for(let i=0;i<fd;i++) cells.push(null);
+  for(let d=1;d<=days;d++) cells.push(ds(y,m,d));
+  while(cells.length%7!==0) cells.push(null);
+  let rows = '';
+  for(let i=0;i<cells.length;i+=7) {
+    rows += '<div class="bwk">';
+    for(let j=i;j<i+7;j++) {
+      const dt = cells[j];
+      if(!dt) { rows += `<div class="bday be"></div>`; continue; }
+      const dw=new Date(dt+'T00:00:00').getDay(), isW=dw===0||dw===6, n=tc(dt), iS=selB===dt;
+      rows += `<div class="bday${isW?' wk':''}${iS?' bs':''}"${!isW?` onclick="sdB('${dt}')"`:''}><span class="bdn">${parseInt(dt.split('-')[2])}</span>${!isW&&n>0?`<span class="bdc">${n}件</span>`:''}</div>`;
+    }
+    rows += '</div>';
+  }
+  document.getElementById('bgrid').innerHTML = rows;
+  if(selB) { document.getElementById('blbl').textContent = fJP(selB)+'の時間を選ぶ'; document.getElementById('bform').style.display='block'; }
+}
+function sdB(dt) { selB=dt; renderB(); document.getElementById('blbl').textContent=fJP(dt)+'の時間を選ぶ'; document.getElementById('bform').style.display='block'; ue('B'); }
+function pmo() { moBm--; if(moBm<1){moBm=12;moBy--;} selB=null; document.getElementById('bform').style.display='none'; renderB(); }
+function nmo() { moBm++; if(moBm>12){moBm=1;moBy++;} selB=null; document.getElementById('bform').style.display='none'; renderB(); }
+
+function renderDropC() {
+  const p = document.getElementById('popC'); if(!coOpen) return;
+  const y=2026, mo=6, days=dim(y,mo); let h='';
+  for(let d=1;d<=days;d++) {
+    const dt=ds(y,mo,d), x=new Date(dt+'T00:00:00'), dw=x.getDay(), n=tc(dt), s=selC===dt;
+    h += `<div class="dli${s?' on':''}" onclick="sdC('${dt}')"><span${dw===0||dw===6?' style="color:#ccc"':''}>${mo}月${d}日（${DJ[dw]}）</span>${n>0?`<span class="dc">${n}件登録済み</span>`:''}</div>`;
+  }
+  p.innerHTML = h;
+}
+function togC(e) { e&&e.stopPropagation(); coOpen=!coOpen; const p=document.getElementById('popC'); p.style.display=coOpen?'block':'none'; if(coOpen)renderDropC(); }
+function sdC(dt) { selC=dt; coOpen=false; document.getElementById('popC').style.display='none'; const d=document.getElementById('ddC'); d.textContent=fYMD(dt); d.style.color='#1a1a2e'; renderDropC(); }
+
+function confirmReg() {
+  if (!reg.length) { alert('日程が登録されていません'); return; }
+  const b = document.getElementById('banner'); b.style.display='flex';
+  setTimeout(() => {
+    b.style.display='none'; reg=[]; selA=null; aoOpen=false; selB=null; selC=null; coOpen=false;
+    document.getElementById('popA').style.display='none';
+    document.getElementById('popC').style.display='none';
+    const dA=document.getElementById('ddA'); if(dA){dA.textContent='2026/06/01';dA.style.color='#bbb';}
+    const dC=document.getElementById('ddC'); if(dC){dC.textContent='日付を選択';dC.style.color='#bbb';}
+    ['uA','uB','uC','plA','plB','plC'].forEach(id => { const el=document.getElementById(id); if(el)el.value=''; });
+    document.getElementById('bform').style.display='none';
+    upd(); if(view==='B') renderB();
+  }, 2500);
+}
+
+document.addEventListener('click', e => {
+  if(aoOpen) { const w=document.getElementById('cwA'); if(w&&!w.contains(e.target)){aoOpen=false;document.getElementById('popA').style.display='none';} }
+  if(coOpen) { const w=document.getElementById('cwC'); if(w&&!w.contains(e.target)){coOpen=false;document.getElementById('popC').style.display='none';} }
+});
+
+upd(); ue('A'); ue('B'); ue('C');
+</script>
+</body>
+</html>
